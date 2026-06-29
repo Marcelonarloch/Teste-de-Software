@@ -1,0 +1,110 @@
+<div style="max-width: 1000px; margin: 40px auto; padding: 20px;">
+    
+    <!-- Cabeçalho -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap;">
+        <div>
+            <h1 style="font-size: 28px; color: #333;">🐾 Fórum Pet-Flix</h1>
+            <p style="color: #666;">Tire suas dúvidas com especialistas e compartilhe experiências</p>
+        </div>
+        <button onclick="showModal()" style="background: #1a1a2e; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+            + Nova Pergunta
+        </button>
+    </div>
+
+    <!-- Mensagens -->
+    <% if (messages && messages.success) { %>
+        <div style="background: #d4edda; color: #155724; padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+            <%= messages.success %>
+        </div>
+    <% } %>
+    <% if (messages && messages.error) { %>
+        <div style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+            <%= messages.error %>
+        </div>
+    <% } %>
+
+    <!-- Seção de Perguntas para Especialistas -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+        <h2 style="color: white; margin-bottom: 10px;">👨‍⚕️ Perguntas para Especialistas</h2>
+        <p style="color: rgba(255,255,255,0.9); margin-bottom: 20px;">Faça perguntas diretamente para nossos veterinários e especialistas</p>
+    </div>
+
+    <div style="margin-bottom: 30px;">
+        <% if (expertTopics && expertTopics.length > 0) { %>
+            <% expertTopics.forEach(topic => { %>
+                <div style="background: #f0f4ff; border-left: 4px solid #667eea; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <a href="/forum/topic/<%= topic.id %>" style="text-decoration: none; flex: 1;">
+                            <h3 style="color: #333; margin-bottom: 8px;"><%= topic.title %></h3>
+                            <div style="display: flex; gap: 15px; font-size: 12px; color: #666;">
+                                <span>👤 <%= topic.author?.name || 'Usuário' %></span>
+                                <span>💬 <%= topic.replies?.length || 0 %> respostas</span>
+                                <span>👁️ <%= topic.views || 0 %> visualizações</span>
+                            </div>
+                        </a>
+                        <span style="background: #667eea; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px;">Especialista</span>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <p style="color: #999; text-align: center; padding: 20px;">Nenhuma pergunta para especialista ainda. Seja o primeiro!</p>
+        <% } %>
+    </div>
+
+    <!-- Seção de Perguntas da Comunidade -->
+    <h2 style="margin-bottom: 20px;">💬 Perguntas da Comunidade</h2>
+    
+    <div>
+        <% if (userTopics && userTopics.length > 0) { %>
+            <% userTopics.forEach(topic => { %>
+                <div style="background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 15px; margin-bottom: 15px; transition: box-shadow 0.3s;">
+                    <a href="/forum/topic/<%= topic.id %>" style="text-decoration: none;">
+                        <h3 style="color: #333; margin-bottom: 8px;"><%= topic.title %></h3>
+                        <p style="color: #666; font-size: 14px; margin-bottom: 10px;"><%= topic.content.substring(0, 150) %>...</p>
+                        <div style="display: flex; gap: 15px; font-size: 12px; color: #999;">
+                            <span>👤 <%= topic.author?.name || 'Usuário' %></span>
+                            <span>💬 <%= topic.replies?.length || 0 %> respostas</span>
+                            <span>👁️ <%= topic.views || 0 %> visualizações</span>
+                            <span>📅 <%= new Date(topic.createdAt).toLocaleDateString() %></span>
+                        </div>
+                    </a>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <p style="color: #999; text-align: center; padding: 20px;">Nenhuma pergunta ainda. Seja o primeiro a perguntar!</p>
+        <% } %>
+    </div>
+
+  <!-- Modal Nova Pergunta -->
+<div id="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+    <div style="background: white; max-width: 600px; width: 90%; border-radius: 16px; padding: 30px;">
+        <h2 style="margin-bottom: 20px;">Fazer Nova Pergunta</h2>
+        <form action="/forum/topic/create" method="POST">
+            <input type="text" name="title" placeholder="Título da pergunta" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; box-sizing: border-box;">
+            
+            <textarea name="content" rows="5" placeholder="Descreva sua dúvida em detalhes..." required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; box-sizing: border-box; resize: none; font-family: inherit;"></textarea>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" name="ask_expert" value="true">
+                    <span> Quero que um especialista responda (veterinário especializado)</span>
+                </label>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" onclick="closeModal()" style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">Cancelar</button>
+                <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">Publicar Pergunta</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <script>
+        function showModal() {
+            document.getElementById('modal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+    </script>
+</div>

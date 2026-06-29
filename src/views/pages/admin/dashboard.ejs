@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petflix - Painel Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            background: #1e1e2f;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .back-link {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 30px;
+            transition: transform 0.2s;
+        }
+
+        .back-link:hover {
+            transform: scale(1.05);
+            background: #5a67d8;
+        }
+
+        h1 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            color: #aaa;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: #2a2a3a;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            color: white;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .form-grid input,
+        .form-grid select,
+        .form-grid textarea {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+        }
+
+        .form-grid textarea {
+            resize: vertical;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-reset {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            margin-left: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn-reset:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-warning {
+            background: #eab308;
+            color: #1e1e2f;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-warning:hover {
+            background: #ca8a04;
+        }
+
+        .video-list,
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .video-item,
+        .user-item {
+            background: #1e1e2f;
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .video-info,
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .video-info img {
+            width: 60px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .video-info strong,
+        .user-info strong {
+            color: white;
+        }
+
+        .cat-tag {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+
+        .role-badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .role-badge.admin {
+            background: #dc2626;
+            color: white;
+        }
+
+        .role-badge.user {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .meta {
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        .empty-msg {
+            color: #aaa;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #3a3a4a;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: #aaa;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #2a2a3a;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .modal-content h3 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input,
+        .modal-content select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <a href="feed" class="feed">← Voltar para o Feed</a>
+
+    <h1>👑 Painel do Administrador</h1>
+    <p class="sub">Gerencie vídeos, usuários e permissões da plataforma Petflix</p>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="mudarTab('videos')">📹 Gerenciar Vídeos</button>
+        <button class="tab-btn" onclick="mudarTab('usuarios')">👥 Controle de Usuários</button>
+    </div>
+
+    <!-- TAB VÍDEOS -->
+    <div id="tab-videos" class="tab-content active">
+        <div class="card">
+            <h2>📹 Adicionar novo vídeo</h2>
+            <div class="form-grid">
+                <input type="text" id="admin-title" placeholder="Título">
+                <select id="admin-cat">
+                    <option value="comportamento">😊 Comportamento</option>
+                    <option value="saude">❤️ Saúde</option>
+                    <option value="alimentacao">🍖 Alimentação</option>
+                    <option value="adestramento">🎓 Adestramento</option>
+                    <option value="entretenimento">🎉 Entretenimento</option>
+                </select>
+                <input type="text" id="admin-author" placeholder="Autor (ex: Veterinário)">
+                <input type="text" id="admin-duration" placeholder="Duração (ex: 15 min)">
+                <input type="text" id="admin-img" placeholder="URL da imagem (thumbnail)">
+                <textarea id="admin-desc" placeholder="Descrição do vídeo" rows="2"></textarea>
+            </div>
+            <button class="btn-primary" onclick="adicionarVideoAdmin()">➕ Adicionar Vídeo</button>
+            <button class="btn-reset" onclick="resetarVideos()">🔄 Resetar Vídeos Padrão</button>
+        </div>
+
+        <div class="card">
+            <h2>📋 Gerenciar vídeos existentes</h2>
+            <div id="admin-video-list" class="video-list"></div>
+        </div>
+    </div>
+
+    <!-- TAB USUÁRIOS -->
+    <div id="tab-usuarios" class="tab-content">
+        <div class="card">
+            <h2>👥 Lista de Usuários</h2>
+            <div id="admin-user-list" class="user-list"></div>
+        </div>
+
+        <div class="card">
+            <h2>➕ Adicionar novo usuário</h2>
+            <div class="form-grid">
+                <input type="text" id="new-user-name" placeholder="Nome completo">
+                <input type="email" id="new-user-email" placeholder="E-mail">
+                <input type="password" id="new-user-password" placeholder="Senha">
+                <select id="new-user-role">
+                    <option value="user">👤 Usuário comum</option>
+                    <option value="admin">👑 Administrador</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="adicionarUsuario()">➕ Adicionar Usuário</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de edição de usuário -->
+<div id="edit-user-modal" class="modal">
+    <div class="modal-content">
+        <h3>✏️ Editar Usuário</h3>
+        <input type="hidden" id="edit-user-id">
+        <input type="text" id="edit-user-name" placeholder="Nome">
+        <input type="email" id="edit-user-email" placeholder="E-mail">
+        <select id="edit-user-role">
+            <option value="user">👤 Usuário comum</option>
+            <option value="admin">👑 Administrador</option>
+        </select>
+        <div class="modal-actions">
+            <button class="btn-reset" onclick="fecharModalEdicao()">Cancelar</button>
+            <button class="btn-primary" onclick="salvarEdicaoUsuario()">Salvar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== CONFIGURAÇÃO DAS CATEGORIAS ==========
+    const catConfig = {
+        comportamento: { label: "Comportamento", bg: "#e0e7ff", text: "#4338ca" },
+        saude: { label: "Saúde", bg: "#d1fae5", text: "#065f46" },
+        alimentacao: { label: "Alimentação", bg: "#fef3c7", text: "#92400e" },
+        adestramento: { label: "Adestramento", bg: "#dbeafe", text: "#1e40af" },
+        entretenimento: { label: "Entretenimento", bg: "#fce7f3", text: "#9d174d" }
+    };
+
+    // ========== VÍDEOS PADRÃO ==========
+    const videosPadrao = [
+        { id: 1, cat: "comportamento", catLabel: "Comportamento", catBg: "#e0e7ff", catText: "#4338ca", title: "Como acalmar seu cachorro", author: "Especialista Pet", duration: "15 min", desc: "Técnicas eficazes para reduzir a ansiedade do seu pet em situações de estresse.", img: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400&h=200&fit=crop" },
+        { id: 2, cat: "saude", catLabel: "Saúde", catBg: "#d1fae5", catText: "#065f46", title: "Cuidados essenciais com gatos", author: "Veterinária", duration: "22 min", desc: "Saúde e bem-estar para seu felino: rotinas, sinais de alerta e check-ups.", img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=200&fit=crop" },
+        { id: 3, cat: "alimentacao", catLabel: "Alimentação", catBg: "#fef3c7", catText: "#92400e", title: "Alimentação saudável para pets", author: "Nutricionista Pet", duration: "18 min", desc: "Dieta balanceada para cães e gatos: o que oferecer e o que evitar.", img: "https://images.unsplash.com/photo-1545249390-6bdfa286032f?w=400&h=200&fit=crop" },
+        { id: 4, cat: "adestramento", catLabel: "Adestramento", catBg: "#dbeafe", catText: "#1e40af", title: "Adestramento positivo", author: "Adestrador", duration: "25 min", desc: "Ensine comandos básicos de forma divertida usando reforço positivo.", img: "https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=400&h=200&fit=crop" },
+        { id: 5, cat: "entretenimento", catLabel: "Entretenimento", catBg: "#fce7f3", catText: "#9d174d", title: "Brinquedos caseiros para gatos", author: "Especialista em Felinos", duration: "12 min", desc: "DIY econômico e divertido: brinquedos que estimulam o instinto natural do gato.", img: "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&h=200&fit=crop" },
+        { id: 6, cat: "saude", catLabel: "Saúde", catBg: "#d1fae5", catText: "#065f46", title: "Vacinação e prevenção", author: "Médica Veterinária", duration: "20 min", desc: "Calendário vacinal completo e cuidados preventivos para cães e gatos.", img: "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=400&h=200&fit=crop" }
+    ];
+
+    // ========== USUÁRIOS PADRÃO ==========
+    const usuariosPadrao = [
+        { id: 1, name: "Admin Petflix", email: "admin@admin.com", password: "admin123", role: "admin", createdAt: new Date().toISOString() },
+        { id: 2, name: "João Silva", email: "joao@gmail.com", password: "123456", role: "user", createdAt: new Date().toISOString() }
+    ];
+
+    // ========== CARREGAR VÍDEOS ==========
+    let videos = JSON.parse(localStorage.getItem("petflix_videos"));
+    if (!videos || videos.length === 0) {
+        videos = videosPadrao;
+        localStorage.setItem("petflix_videos", JSON.stringify(videos));
+    }
+
+    // ========== CARREGAR USUÁRIOS ==========
+    let usuarios = JSON.parse(localStorage.getItem("petflix_usuarios"));
+    if (!usuarios || usuarios.length === 0) {
+        usuarios = usuariosPadrao;
+        localStorage.setItem("petflix_usuarios", JSON.stringify(usuarios));
+    }
+
+    function salvarVideos() {
+        localStorage.setItem("petflix_videos", JSON.stringify(videos));
+    }
+
+    function salvarUsuarios() {
+        localStorage.setItem("petflix_usuarios", JSON.stringify(usuarios));
+    }
+
+    // ========== FUNÇÕES VÍDEOS ==========
+    function adicionarVideoAdmin() {
+        const titulo = document.getElementById('admin-title').value;
+        const cat = document.getElementById('admin-cat').value;
+        const author = document.getElementById('admin-author').value;
+        const duration = document.getElementById('admin-duration').value;
+        const img = document.getElementById('admin-img').value;
+        const desc = document.getElementById('admin-desc').value;
+
+        if (!titulo || !author || !duration || !desc) {
+            alert('❌ Preencha todos os campos!');
+            return;
+        }
+
+        let imgUrl = img;
+        if (!imgUrl) {
+            imgUrl = "https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=400&h=200&fit=crop";
+        }
+
+        const novoId = Date.now();
+        const novoVideo = {
+            id: novoId,
+            cat: cat,
+            catLabel: catConfig[cat].label,
+            catBg: catConfig[cat].bg,
+            catText: catConfig[cat].text,
+            title: titulo,
+            author: author,
+            duration: duration,
+            desc: desc,
+            img: imgUrl
+        };
+
+        videos.push(novoVideo);
+        salvarVideos();
+
+        document.getElementById('admin-title').value = '';
+        document.getElementById('admin-author').value = '';
+        document.getElementById('admin-duration').value = '';
+        document.getElementById('admin-img').value = '';
+        document.getElementById('admin-desc').value = '';
+
+        renderizarListaAdmin();
+        alert('✅ Vídeo adicionado com sucesso!');
+    }
+
+    function deletarVideoAdmin(id) {
+        if (confirm('Tem certeza que deseja excluir este vídeo?')) {
+            videos = videos.filter(v => v.id !== id);
+            salvarVideos();
+            renderizarListaAdmin();
+            alert('🗑️ Vídeo removido!');
+        }
+    }
+
+    function resetarVideos() {
+        if (confirm('⚠️ Isso vai apagar TODOS os vídeos adicionados e restaurar apenas os 6 vídeos padrão. Continuar?')) {
+            videos = [...videosPadrao];
+            salvarVideos();
+            renderizarListaAdmin();
+            alert('✅ Vídeos restaurados com sucesso!');
+        }
+    }
+
+    function renderizarListaAdmin() {
+        const container = document.getElementById('admin-video-list');
+        if (!container) return;
+
+        if (videos.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Nenhum vídeo cadastrado.</div>';
+            return;
+        }
+
+        container.innerHTML = videos.map(v => `
+            <div class="video-item">
+                <div class="video-info">
+                    <img src="${v.img}" alt="${v.title}">
+                    <div>
+                        <strong>${v.title}</strong>
+                        <span class="cat-tag" style="background:${v.catBg}; color:${v.catText};">${v.catLabel}</span>
+                        <div class="meta">${v.author} · ${v.duration}</div>
+                    </div>
+                </div>
+                <button class="btn-danger" onclick="deletarVideoAdmin(${v.id})">❌ Excluir</button>
+            </div>
+        `).join('');
+    }
+
+    // ========== FUNÇÕES USUÁRIOS ==========
+    function adicionarUsuario() {
+        const name = document.getElementById('new-user-name').value;
+        const email = document.getElementById('new-user-email').value;
+        const password = document.getElementById('new-user-password').value;
+        const role = document.getElementById('new-user-role').value;
+
+        if (!name || !email || !password) {
+            alert('❌ Preencha todos os campos!');
+            return;
+        }
+
+        if (usuarios.some(u => u.email === email)) {
+            alert('❌ Este e-mail já está cadastrado!');
+            return;
+        }
+
+        const novoId = Date.now();
+        const novoUsuario = {
+            id: novoId,
+            name: name,
+            email: email,
+            password: password,
+            role: role,
+            createdAt: new Date().toISOString()
+        };
+
+        usuarios.push(novoUsuario);
+        salvarUsuarios();
+
+        document.getElementById('new-user-name').value = '';
+        document.getElementById('new-user-email').value = '';
+        document.getElementById('new-user-password').value = '';
+
+        renderizarListaUsuarios();
+        alert('✅ Usuário adicionado com sucesso!');
+    }
+
+    function deletarUsuario(id) {
+        const usuario = usuarios.find(u => u.id === id);
+        if (usuario.role === 'admin') {
+            alert('❌ Não é possível excluir o administrador principal!');
+            return;
+        }
+
+        if (confirm(`Tem certeza que deseja excluir o usuário "${usuario.name}"?`)) {
+            usuarios = usuarios.filter(u => u.id !== id);
+            salvarUsuarios();
+            renderizarListaUsuarios();
+            alert('🗑️ Usuário removido!');
+        }
+    }
+
+    function editarUsuario(id) {
+        const usuario = usuarios.find(u => u.id === id);
+        if (!usuario) return;
+
+        document.getElementById('edit-user-id').value = usuario.id;
+        document.getElementById('edit-user-name').value = usuario.name;
+        document.getElementById('edit-user-email').value = usuario.email;
+        document.getElementById('edit-user-role').value = usuario.role;
+
+        document.getElementById('edit-user-modal').style.display = 'flex';
+    }
+
+    function fecharModalEdicao() {
+        document.getElementById('edit-user-modal').style.display = 'none';
+    }
+
+    function salvarEdicaoUsuario() {
+        const id = parseInt(document.getElementById('edit-user-id').value);
+        const name = document.getElementById('edit-user-name').value;
+        const email = document.getElementById('edit-user-email').value;
+        const role = document.getElementById('edit-user-role').value;
+
+        const index = usuarios.findIndex(u => u.id === id);
+        if (index !== -1) {
+            usuarios[index].name = name;
+            usuarios[index].email = email;
+            usuarios[index].role = role;
+            salvarUsuarios();
+            renderizarListaUsuarios();
+            fecharModalEdicao();
+            alert('✅ Usuário atualizado com sucesso!');
+        }
+    }
+
+    function getRoleLabel(role) {
+        const roles = {
+            'admin': { label: '👑 Administrador', class: 'admin' },
+            'user': { label: '👤 Usuário', class: 'user' }
+        };
+        return roles[role] || roles['user'];
+    }
+
+    function renderizarListaUsuarios() {
+        const container = document.getElementById('admin-user-list');
+        if (!container) return;
+
+        if (usuarios.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Nenhum usuário cadastrado.</div>';
+            return;
+        }
+
+        container.innerHTML = usuarios.map(u => {
+            const roleInfo = getRoleLabel(u.role);
+            return `
+                <div class="user-item">
+                    <div class="user-info">
+                        <div>
+                            <strong>${u.name}</strong>
+                            <span class="role-badge ${roleInfo.class}">${roleInfo.label}</span>
+                            <div class="meta">📧 ${u.email}</div>
+                            <div class="meta">📅 ${new Date(u.createdAt).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="btn-warning" onclick="editarUsuario(${u.id})">✏️ Editar</button>
+                        ${u.role !== 'admin' ? `<button class="btn-danger" onclick="deletarUsuario(${u.id})">❌ Excluir</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ========== TABS ==========
+    function mudarTab(tab) {
+        const tabs = document.querySelectorAll('.tab-content');
+        tabs.forEach(t => t.classList.remove('active'));
+
+        const btns = document.querySelectorAll('.tab-btn');
+        btns.forEach(b => b.classList.remove('active'));
+
+        if (tab === 'videos') {
+            document.getElementById('tab-videos').classList.add('active');
+            document.querySelector('.tab-btn:first-child').classList.add('active');
+        } else {
+            document.getElementById('tab-usuarios').classList.add('active');
+            document.querySelector('.tab-btn:last-child').classList.add('active');
+            renderizarListaUsuarios();
+        }
+    }
+
+    // ========== INICIALIZAR ==========
+    renderizarListaAdmin();
+    renderizarListaUsuarios();
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('edit-user-modal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>

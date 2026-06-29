@@ -1,0 +1,35 @@
+<div style="max-width: 800px; margin: 40px auto; padding: 20px;">
+    <h1>📁 Gerenciar Categorias</h1>
+    <a href="/admin" style="margin-bottom: 20px; display: inline-block;">← Voltar</a>
+    
+    <!-- Formulário para adicionar categoria -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+        <h3>➕ Adicionar Nova Categoria</h3>
+        <form action="/admin/categories/create" method="POST">
+            <input type="text" name="name" placeholder="Nome da categoria" required style="width: 100%; padding: 10px; margin-bottom: 10px;">
+            <textarea name="description" placeholder="Descrição" style="width: 100%; padding: 10px; margin-bottom: 10px;"></textarea>
+            <input type="number" name="order" placeholder="Ordem" value="0" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+            <button type="submit" style="background: #28a745; color: white; padding: 10px 20px; border: none; cursor: pointer;">Salvar</button>
+        </form>
+    </div>
+    
+    <!-- Lista de categorias -->
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr><th>Nome</th><th>Descrição</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+            <% categories.forEach(cat => { %>
+            <tr style="border-bottom: 1px solid #ddd;">
+                <td><%= cat.name %></td>
+                <td><%= cat.description || '-' %></td>
+                <td>
+                    <form action="/admin/categories/<%= cat.id %>/delete" method="POST" style="display: inline;">
+                        <button type="submit" onclick="return confirm('Deletar?')" style="background: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer;">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>

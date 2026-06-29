@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil - Pet-Flix</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .profile-container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+        
+        /* Botão voltar */
+        .btn-back {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.3s;
+            display: inline-block;
+        }
+        
+        .btn-back:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .profile-header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .profile-body {
+            padding: 30px;
+        }
+        
+        .photo-container {
+    text-align: center;
+    margin-top: -30px;
+    margin-bottom: 30px;
+      }
+        
+        .profile-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            margin: 0 auto;
+            background: white;
+        }
+        
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-label {
+            display: inline-block;
+            background: #000;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .photo-label:hover {
+            background: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group input:disabled {
+            background: #f5f5f5;
+            color: #666;
+        }
+        
+        /* Botões lado a lado */
+        .buttons-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-salvar {
+            background: #000;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+            transition: background 0.3s;
+        }
+        
+        .btn-salvar:hover {
+            background: #333;
+        }
+        
+        .btn-cancelar {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+            text-decoration: none;
+            text-align: center;
+            transition: background 0.3s;
+        }
+        
+        .btn-cancelar:hover {
+            background: #5a6268;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Requisitos da senha */
+        .password-requirements {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        
+        .requirement {
+            color: #666;
+            margin: 3px 0;
+        }
+        
+        .requirement.met {
+            color: #28a745;
+        }
+        
+        .requirement i {
+            font-style: normal;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <a href="javascript:history.back()" class="btn-back">
+                    ← Voltar
+                </a>
+                <h1>Meu Perfil</h1>
+                <p>Gerencie suas informações</p>
+            </div>
+            
+            <div class="profile-body">
+                <!-- Mensagens flash -->
+                <% if (messages && messages.success) { %>
+                    <div class="alert-success">
+                        <%= messages.success %>
+                    </div>
+                <% } %>
+                <% if (messages && messages.error) { %>
+                    <div class="alert-error">
+                        <%= messages.error %>
+                    </div>
+                <% } %>
+                
+                <!-- Formulário -->
+                <form action="/profile" method="POST" enctype="multipart/form-data" id="profileForm">
+                    
+                    <!-- Foto de perfil -->
+                    <div class="photo-container">
+                        <div class="profile-photo">
+                            <% if (user && user.profile_picture) { %>
+                                <img src="/uploads/<%= user.profile_picture %>" alt="Foto de perfil">
+                            <% } else { %>
+                                <img src="/images/default-profile.png" alt="Foto padrão">
+                            <% } %>
+                        </div>
+                        <label for="photoUpload" class="photo-label">
+                            Alterar Foto
+                        </label>
+                        <input type="file" id="photoUpload" name="profile_picture" accept="image/*" style="display:none;">
+                    </div>
+                    
+                    <!-- Nome -->
+                    <div class="form-group">
+                        <label>Nome completo</label>
+                        <input type="text" name="name" value="<%= user?.name || '' %>" required>
+                    </div>
+                    
+                    <!-- Email (somente leitura) -->
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" value="<%= user?.email || '' %>" disabled>
+                        <div class="info-text">O e-mail não pode ser alterado</div>
+                    </div>
+                    
+                    <!-- Bio -->
+                    <div class="form-group">
+                        <label>Biografia</label>
+                        <textarea name="bio" rows="4" placeholder="Conte um pouco sobre você..."><%= user?.bio || '' %></textarea>
+                    </div>
+                    
+                    <!-- Nova senha -->
+                    <div class="form-group">
+                        <label>Nova senha (opcional)</label>
+                        <input type="password" name="password" id="password" placeholder="Digite uma nova senha se quiser alterar">
+                        <div class="info-text">Deixe em branco para manter a senha atual</div>
+                        
+                        <!-- Requisitos da senha -->
+                        <div class="password-requirements" id="passwordRequirements" style="display: none;">
+                            <div class="requirement" id="reqLength">✗ Mínimo 8 caracteres</div>
+                            <div class="requirement" id="reqUppercase">✗ Pelo menos 1 letra maiúscula</div>
+                            <div class="requirement" id="reqNumber">✗ Pelo menos 1 número</div>
+                            <div class="requirement" id="reqSpecial">✗ Pelo menos 1 caractere especial (!@#$%^&*)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Botões lado a lado -->
+                    <div class="buttons-container">
+                        <button type="submit" class="btn-salvar">
+                            Salvar Alterações
+                        </button>
+                        <a href="javascript:history.back()" class="btn-cancelar">
+                            Cancelar
+                        </a>
+                    </div>
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Preview da foto antes de enviar
+        document.getElementById('photoUpload').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.querySelector('.profile-photo img').src = event.target.result;
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // Validação de senha em tempo real
+        const passwordInput = document.getElementById('password');
+        const requirementsDiv = document.getElementById('passwordRequirements');
+        const reqLength = document.getElementById('reqLength');
+        const reqUppercase = document.getElementById('reqUppercase');
+        const reqNumber = document.getElementById('reqNumber');
+        const reqSpecial = document.getElementById('reqSpecial');
+        
+        passwordInput.addEventListener('focus', function() {
+            requirementsDiv.style.display = 'block';
+        });
+        
+        passwordInput.addEventListener('blur', function() {
+            setTimeout(() => {
+                requirementsDiv.style.display = 'none';
+            }, 200);
+        });
+        
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            
+            // Verificar mínimo 8 caracteres
+            if (password.length >= 8) {
+                reqLength.innerHTML = '✓ Mínimo 8 caracteres';
+                reqLength.classList.add('met');
+            } else {
+                reqLength.innerHTML = '✗ Mínimo 8 caracteres';
+                reqLength.classList.remove('met');
+            }
+            
+            // Verificar letra maiúscula
+            if (/[A-Z]/.test(password)) {
+                reqUppercase.innerHTML = '✓ Pelo menos 1 letra maiúscula';
+                reqUppercase.classList.add('met');
+            } else {
+                reqUppercase.innerHTML = '✗ Pelo menos 1 letra maiúscula';
+                reqUppercase.classList.remove('met');
+            }
+            
+            // Verificar número
+            if (/[0-9]/.test(password)) {
+                reqNumber.innerHTML = '✓ Pelo menos 1 número';
+                reqNumber.classList.add('met');
+            } else {
+                reqNumber.innerHTML = '✗ Pelo menos 1 número';
+                reqNumber.classList.remove('met');
+            }
+            
+            // Verificar caractere especial
+            if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+                reqSpecial.innerHTML = '✓ Pelo menos 1 caractere especial';
+                reqSpecial.classList.add('met');
+            } else {
+                reqSpecial.innerHTML = '✗ Pelo menos 1 caractere especial (!@#$%^&*)';
+                reqSpecial.classList.remove('met');
+            }
+        });
+    </script>
+</body>
+</html>

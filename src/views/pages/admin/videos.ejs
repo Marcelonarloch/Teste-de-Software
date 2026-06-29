@@ -1,0 +1,41 @@
+<div style="max-width: 1000px; margin: 40px auto; padding: 20px;">
+    <h1>🎬 Gerenciar Vídeos</h1>
+    <a href="/admin" style="margin-bottom: 20px; display: inline-block;">← Voltar</a>
+    
+    <!-- Formulário para adicionar vídeo -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+        <h3>➕ Adicionar Novo Vídeo</h3>
+        <form action="/admin/videos/create" method="POST">
+            <input type="text" name="title" placeholder="Título" required style="width: 100%; padding: 10px; margin-bottom: 10px;">
+            <textarea name="description" placeholder="Descrição" style="width: 100%; padding: 10px; margin-bottom: 10px;"></textarea>
+            <input type="url" name="url" placeholder="URL do YouTube" required style="width: 100%; padding: 10px; margin-bottom: 10px;">
+            <select name="category_id" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+                <option value="">Sem categoria</option>
+                <% categories.forEach(cat => { %>
+                    <option value="<%= cat.id %>"><%= cat.name %></option>
+                <% }) %>
+            </select>
+            <button type="submit" style="background: #28a745; color: white; padding: 10px 20px; border: none; cursor: pointer;">Salvar</button>
+        </form>
+    </div>
+    
+    <!-- Lista de vídeos -->
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr><th>Título</th><th>Categoria</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+            <% videos.forEach(video => { %>
+            <tr style="border-bottom: 1px solid #ddd;">
+                <td><%= video.title %></td>
+                <td><%= video.category?.name || '-' %></td>
+                <td>
+                    <form action="/admin/videos/<%= video.id %>/delete" method="POST" style="display: inline;">
+                        <button type="submit" onclick="return confirm('Deletar?')" style="background: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer;">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>

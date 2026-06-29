@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petflix – Minha Lista</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f5f5f0; color: #111; padding: 32px 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    h2 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: #666; font-size: 15px; margin-bottom: 28px; }
+
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid #e5e5e0; margin-bottom: 28px; }
+    .tab-btn {
+      padding: 10px 20px; font-size: 14px; cursor: pointer;
+      border: none; background: none; color: #777;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: #111; }
+    .tab-btn.active { color: #1D9E75; border-bottom-color: #1D9E75; font-weight: 600; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .video-card {
+      border: 1px solid #e5e5e0; border-radius: 12px;
+      overflow: hidden; background: #fff;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .video-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+
+    .thumb-wrap { position: relative; height: 190px; overflow: hidden; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .watched-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(0,0,0,0.6); color: #fff;
+      font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    }
+    .card-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: none; cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.9); transition: transform 0.1s;
+    }
+    .icon-btn:hover { transform: scale(1.1); }
+    .icon-btn.fav-active { background: #fee2e2; }
+    .icon-btn.watch-active { background: #dcfce7; }
+
+    .card-body { padding: 14px 16px 16px; }
+    .tag-pill {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      padding: 2px 10px; border-radius: 10px; margin-bottom: 8px;
+    }
+    .card-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+    .card-meta { font-size: 12px; color: #888; margin-bottom: 6px; }
+    .card-desc { font-size: 13px; color: #666; line-height: 1.5; margin-bottom: 12px; }
+    .watch-link { font-size: 13px; font-weight: 600; color: #1D9E75; text-decoration: none; }
+    .watch-link:hover { text-decoration: underline; }
+
+    .empty { text-align: center; padding: 60px 20px; color: #aaa; }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty p { font-size: 15px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>Minha Lista</h2>
+  <p class="subtitle">Seus vídeos salvos e histórico de visualizações</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('favoritos', this)">⭐ Favoritos</button>
+    <button class="tab-btn" onclick="showTab('assistidos', this)">✅ Assistidos</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-favoritos">
+    <div class="grid" id="grid-favoritos"></div>
+    <div class="empty" id="empty-favoritos" style="display:none;">
+      <div class="empty-icon">⭐</div>
+      <p>Nenhum vídeo favoritado ainda.<br>Acesse o Feed e clique no ❤️!</p>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-assistidos">
+    <div class="grid" id="grid-assistidos"></div>
+    <div class="empty" id="empty-assistidos" style="display:none;">
+      <div class="empty-icon">✅</div>
+      <p>Nenhum vídeo marcado como assistido.<br>Acesse o Feed e clique no ✓!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const videos = [
+    { id:1, cat:"comportamento", catLabel:"Comportamento", catBg:"#EEEDFE", catText:"#3C3489", title:"Como acalmar seu cachorro", author:"Especialista Pet", duration:"15 min", desc:"Técnicas eficazes para reduzir a ansiedade do seu pet em situações de estresse.", img:"https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400&h=200&fit=crop" },
+    { id:2, cat:"saude", catLabel:"Saúde", catBg:"#E1F5EE", catText:"#085041", title:"Cuidados essenciais com gatos", author:"Veterinária", duration:"22 min", desc:"Saúde e bem-estar para seu felino: rotinas, sinais de alerta e check-ups.", img:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=200&fit=crop" },
+    { id:3, cat:"alimentacao", catLabel:"Alimentação", catBg:"#FAEEDA", catText:"#412402", title:"Alimentação saudável para pets", author:"Nutricionista Pet", duration:"18 min", desc:"Dieta balanceada para cães e gatos: o que oferecer e o que evitar.", img:"https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&h=200&fit=crop" },
+    { id:4, cat:"adestramento", catLabel:"Adestramento", catBg:"#E6F1FB", catText:"#042C53", title:"Adestramento positivo", author:"Adestrador", duration:"25 min", desc:"Ensine comandos básicos de forma divertida usando reforço positivo.", img:"https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=400&h=200&fit=crop" },
+    { id:5, cat:"entretenimento", catLabel:"Entretenimento", catBg:"#FBEAF0", catText:"#4B1528", title:"Brinquedos caseiros para gatos", author:"Especialista em Felinos", duration:"12 min", desc:"DIY econômico e divertido: brinquedos que estimulam o instinto natural do gato.", img:"https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&h=200&fit=crop" },
+    { id:6, cat:"saude", catLabel:"Saúde", catBg:"#E1F5EE", catText:"#085041", title:"Vacinação e prevenção", author:"Médica Veterinária", duration:"20 min", desc:"Calendário vacinal completo e cuidados preventivos para cães e gatos.", img:"https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=400&h=200&fit=crop" }
+  ];
+
+  let favorites = JSON.parse(localStorage.getItem("pf_favorites") || "[]");
+  let watched   = JSON.parse(localStorage.getItem("pf_watched")   || "[]");
+
+  function save() {
+    localStorage.setItem("pf_favorites", JSON.stringify(favorites));
+    localStorage.setItem("pf_watched",   JSON.stringify(watched));
+  }
+
+  function showTab(tab, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function toggleFav(id) {
+    const i = favorites.indexOf(id);
+    i === -1 ? favorites.push(id) : favorites.splice(i, 1);
+    save(); render();
+  }
+
+  function toggleWatched(id) {
+    const i = watched.indexOf(id);
+    i === -1 ? watched.push(id) : watched.splice(i, 1);
+    save(); render();
+  }
+
+  function buildGrid(list, gridId, emptyId) {
+    const grid  = document.getElementById(gridId);
+    const empty = document.getElementById(emptyId);
+    if (!list.length) { grid.innerHTML = ""; empty.style.display = "block"; return; }
+    empty.style.display = "none";
+    grid.innerHTML = list.map(v => {
+      const isFav     = favorites.includes(v.id);
+      const isWatched = watched.includes(v.id);
+      return `
+        <div class="video-card">
+          <div class="thumb-wrap">
+            <img src="${v.img}" alt="${v.title}" loading="lazy">
+            ${isWatched ? '<span class="watched-badge">✓ Assistido</span>' : ''}
+            <div class="card-actions">
+              <button class="icon-btn ${isFav ? 'fav-active' : ''}" title="Favoritar" onclick="toggleFav(${v.id})">${isFav ? '❤️' : '🤍'}</button>
+              <button class="icon-btn ${isWatched ? 'watch-active' : ''}" title="Marcar assistido" onclick="toggleWatched(${v.id})">${isWatched ? '✅' : '☑️'}</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="tag-pill" style="background:${v.catBg};color:${v.catText};">${v.catLabel}</span>
+            <h3>${v.title}</h3>
+            <p class="card-meta">${v.author} · ${v.duration}</p>
+            <p class="card-desc">${v.desc}</p>
+            <a href="#" class="watch-link">▶ Assistir</a>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function render() {
+    buildGrid(videos.filter(v => favorites.includes(v.id)), "grid-favoritos", "empty-favoritos");
+    buildGrid(videos.filter(v => watched.includes(v.id)),   "grid-assistidos", "empty-assistidos");
+  }
+
+  render();
+</script>
+</body>
+</html>

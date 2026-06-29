@@ -1,0 +1,58 @@
+
+<div style="max-width: 600px; margin: 0 auto; padding: 60px 20px; font-family: system-ui, sans-serif; text-align: center;">
+    
+    <!-- Cachorrinho triste -->
+    <div style="font-size: 120px; margin-bottom: 20px;">
+        🐕‍🦺
+    </div>
+    
+    <!-- Número do erro -->
+    <h1 style="font-size: 120px; margin: 0; color: #333; letter-spacing: 10px;">404</h1>
+    
+    <h2 style="font-size: 28px; margin-bottom: 16px; color: #555;">
+        Ops! Página não encontrada
+    </h2>
+    
+    <p style="color: #888; margin-bottom: 32px; font-size: 18px;">
+        Parece que nosso amiguinho pet não encontrou o que você procurava...
+    </p>
+    
+    <!-- Botão de voltar -->
+    <a href="/" style="display: inline-block; padding: 14px 32px; background: #000; color: white; 
+                       text-decoration: none; border-radius: 9999px; font-size: 16px; 
+                       transition: transform 0.2s;">
+        🏠 Voltar para a Home
+    </a>
+
+    <!-- Opções adicionais -->
+    <div style="margin-top: 40px;">
+        <a href="/feed" style="color: #666; text-decoration: none; margin: 0 10px;">📺 Feed</a>
+        <a href="/login" style="color: #666; text-decoration: none; margin: 0 10px;">🔐 Login</a>
+        <a href="/register" style="color: #666; text-decoration: none; margin: 0 10px;">📝 Cadastro</a>
+    </div>
+
+    <!-- Mensagem amigável -->
+    <div style="margin-top: 50px; padding: 20px; background: #f5f5f5; border-radius: 16px;">
+        <p style="color: #666; font-size: 14px;">
+            🐶 Enquanto isso, que tal dar uma olhada nos nossos 
+            <a href="/feed" style="color: #000;">vídeos educativos</a>?
+        </p>
+    </div>
+</div>
+
+<style>
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    div[style*="font-size: 120px"] {
+        animation: pulse 2s infinite;
+    }
+    
+    a[href="/"]:hover {
+        transform: scale(1.05);
+        background: #333 !important;
+    }
+</style>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petflix - Feed de Vídeos</title>
+    <style>
+        .feed-wrap {
+            background: #f9f9f9;
+            min-height: calc(100vh - 64px);
+            padding: 40px 24px;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        .feed-header { margin-bottom: 32px; }
+        .feed-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            margin-bottom: 4px;
+            color: #111827;
+        }
+        .feed-header p { font-size: 15px; color: #6b7280; }
+
+        .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .cat-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 7px 16px; border-radius: 20px; font-size: 13px;
+            font-family: 'Outfit', sans-serif; font-weight: 500;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: #555;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .cat-btn:hover { background: #f0f0f0; color: #333; border-color: #ccc; }
+        .cat-btn.active { background: #1a1a2e; border-color: #1a1a2e; color: #fff; }
+
+        .count { font-size: 12px; color: #4b5563; margin-bottom: 20px; margin-top: 4px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .video-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.1);
+            border-color: #d1d5db;
+        }
+
+        .thumb-wrap { position: relative; height: 190px; overflow: hidden; }
+        .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+        .video-card:hover .thumb-wrap img { transform: scale(1.04); }
+
+        .watched-badge {
+            position: absolute; top: 10px; left: 10px;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+            color: #fff; font-size: 11px; font-weight: 500;
+            padding: 3px 9px; border-radius: 6px;
+        }
+        .card-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+        .icon-btn {
+            width: 34px; height: 34px; border-radius: 50%; border: none;
+            cursor: pointer; font-size: 15px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.95);
+            transition: transform 0.15s; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .icon-btn:hover { transform: scale(1.1); }
+        .icon-btn.fav-active   { background: #fee2e2; }
+        .icon-btn.watch-active { background: #dcfce7; }
+
+        .card-body { padding: 16px 18px 18px; }
+        .tag-pill {
+            display: inline-block; font-size: 11px; font-weight: 600;
+            padding: 3px 10px; border-radius: 10px; margin-bottom: 10px;
+        }
+        .card-body h3 { font-size: 15px; font-weight: 600; line-height: 1.4; margin-bottom: 5px; color: #111; }
+        .card-meta   { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+        .card-desc   { font-size: 13px; color: #6b7280; line-height: 1.55; margin-bottom: 14px; }
+        .watch-link  {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 13px; font-weight: 600; color: #1a1a2e; text-decoration: none;
+            transition: color 0.15s;
+        }
+        .watch-link:hover { color: #667eea; }
+
+        .admin-link {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a1a2e;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+            z-index: 999;
+        }
+        .admin-link:hover {
+            transform: scale(1.05);
+            background: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .feed-wrap { padding: 24px 16px; }
+            .feed-header h2 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="feed-wrap">
+    <div class="container">
+        <div class="feed-header">
+            <h2>Feed de Vídeos</h2>
+            <p>Conteúdos educativos para cuidar do seu pet</p>
+        </div>
+
+        <div class="cat-bar">
+            <button class="cat-btn active" data-cat="todos" onclick="filterCat('todos')">🎬 Todos</button>
+            <button class="cat-btn" data-cat="comportamento" onclick="filterCat('comportamento')">😊 Comportamento</button>
+            <button class="cat-btn" data-cat="saude" onclick="filterCat('saude')">❤️ Saúde</button>
+            <button class="cat-btn" data-cat="alimentacao" onclick="filterCat('alimentacao')">🍖 Alimentação</button>
+            <button class="cat-btn" data-cat="adestramento" onclick="filterCat('adestramento')">🎓 Adestramento</button>
+            <button class="cat-btn" data-cat="entretenimento" onclick="filterCat('entretenimento')">🎉 Entretenimento</button>
+        </div>
+
+        <p class="count" id="feed-count"></p>
+        <div class="grid" id="feed-grid"></div>
+    </div>
+</div>
+
+
+
+<script>
+    // ========== CONFIGURAÇÃO DAS CATEGORIAS ==========
+    const catConfig = {
+        comportamento: { label:"Comportamento", bg:"#e0e7ff", text:"#4338ca" },
+        saude:         { label:"Saúde",         bg:"#d1fae5", text:"#065f46" },
+        alimentacao:   { label:"Alimentação",   bg:"#fef3c7", text:"#92400e" },
+        adestramento:  { label:"Adestramento",  bg:"#dbeafe", text:"#1e40af" },
+        entretenimento:{ label:"Entretenimento",bg:"#fce7f3", text:"#9d174d" }
+    };
+
+    // ========== VÍDEOS PADRÃO ==========
+    const videosPadrao = [
+        { id:1, cat:"comportamento", catLabel:"Comportamento", catBg:"#e0e7ff", catText:"#4338ca", title:"Como acalmar seu cachorro",       author:"Especialista Pet",       duration:"15 min", desc:"Técnicas eficazes para reduzir a ansiedade do seu pet em situações de estresse.",           img:"https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400&h=200&fit=crop" },
+        { id:2, cat:"saude",         catLabel:"Saúde",         catBg:"#d1fae5", catText:"#065f46", title:"Cuidados essenciais com gatos",    author:"Veterinária",            duration:"22 min", desc:"Saúde e bem-estar para seu felino: rotinas, sinais de alerta e check-ups.",            img:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=200&fit=crop" },
+        { id:3, cat:"alimentacao",   catLabel:"Alimentação",   catBg:"#fef3c7", catText:"#92400e", title:"Alimentação saudável para pets",   author:"Nutricionista Pet",      duration:"18 min", desc:"Dieta balanceada para cães e gatos: o que oferecer e o que evitar.",                  img:"https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&h=200&fit=crop" },
+        { id:4, cat:"adestramento",  catLabel:"Adestramento",  catBg:"#dbeafe", catText:"#1e40af", title:"Adestramento positivo",            author:"Adestrador",             duration:"25 min", desc:"Ensine comandos básicos de forma divertida usando reforço positivo.",                 img:"https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=400&h=200&fit=crop" },
+        { id:5, cat:"entretenimento",catLabel:"Entretenimento",catBg:"#fce7f3", catText:"#9d174d", title:"Brinquedos caseiros para gatos",   author:"Especialista em Felinos",duration:"12 min", desc:"DIY econômico e divertido: brinquedos que estimulam o instinto natural do gato.",     img:"https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&h=200&fit=crop" },
+        { id:6, cat:"saude",         catLabel:"Saúde",         catBg:"#d1fae5", catText:"#065f46", title:"Vacinação e prevenção",            author:"Médica Veterinária",     duration:"20 min", desc:"Calendário vacinal completo e cuidados preventivos para cães e gatos.",               img:"https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=400&h=200&fit=crop" }
+    ];
+
+    // ========== CARREGAR VÍDEOS DO LOCALSTORAGE ==========
+    let videos = JSON.parse(localStorage.getItem("petflix_videos"));
+    if (!videos || videos.length === 0) {
+        videos = videosPadrao;
+        localStorage.setItem("petflix_videos", JSON.stringify(videos));
+    }
+
+    let favorites = JSON.parse(localStorage.getItem("pf_favorites") || "[]");
+    let watched   = JSON.parse(localStorage.getItem("pf_watched")   || "[]");
+    let currentCat = "todos";
+
+    function salvarTudo() {
+        localStorage.setItem("petflix_videos", JSON.stringify(videos));
+        localStorage.setItem("pf_favorites", JSON.stringify(favorites));
+        localStorage.setItem("pf_watched", JSON.stringify(watched));
+    }
+
+    function filterCat(cat) {
+        currentCat = cat;
+        document.querySelectorAll(".cat-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.cat === cat);
+        });
+        renderizarFeed();
+    }
+
+    function toggleFav(id) {
+        const i = favorites.indexOf(id);
+        i === -1 ? favorites.push(id) : favorites.splice(i, 1);
+        salvarTudo();
+        renderizarFeed();
+    }
+
+    function toggleWatched(id) {
+        const i = watched.indexOf(id);
+        i === -1 ? watched.push(id) : watched.splice(i, 1);
+        salvarTudo();
+        renderizarFeed();
+    }
+
+    function markWatched(id) {
+        if (!watched.includes(id)) {
+            watched.push(id);
+            salvarTudo();
+            renderizarFeed();
+        }
+    }
+
+    function renderizarFeed() {
+        const lista = currentCat === "todos" ? videos : videos.filter(v => v.cat === currentCat);
+        const countEl = document.getElementById("feed-count");
+        const gridEl = document.getElementById("feed-grid");
+        
+        if (countEl) {
+            countEl.textContent = lista.length + " vídeo" + (lista.length !== 1 ? "s" : "");
+        }
+        
+        if (gridEl) {
+            gridEl.innerHTML = lista.map(v => {
+                const isFav = favorites.includes(v.id);
+                const isWatched = watched.includes(v.id);
+                return `
+                    <div class="video-card">
+                        <div class="thumb-wrap">
+                            <img src="${v.img}" alt="${v.title}" loading="lazy">
+                            ${isWatched ? '<span class="watched-badge">✓ Assistido</span>' : ''}
+                            <div class="card-actions">
+                                <button class="icon-btn ${isFav ? 'fav-active' : ''}" title="Favoritar" onclick="toggleFav(${v.id})">${isFav ? '❤️' : '🤍'}</button>
+                                <button class="icon-btn ${isWatched ? 'watch-active' : ''}" title="Marcar assistido" onclick="toggleWatched(${v.id})">${isWatched ? '✅' : '☑️'}</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <span class="tag-pill" style="background:${v.catBg};color:${v.catText};">${v.catLabel}</span>
+                            <h3>${v.title}</h3>
+                            <p class="card-meta">${v.author} · ${v.duration}</p>
+                            <p class="card-desc">${v.desc}</p>
+                            <a href="#" class="watch-link" onclick="markWatched(${v.id}); return false;">▶ Assistir</a>
+                        </div>
+                    </div>`;
+            }).join("");
+        }
+    }
+
+    renderizarFeed();
+</script>
+</body>
+</html>

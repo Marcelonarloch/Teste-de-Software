@@ -1,0 +1,107 @@
+<div style="max-width: 900px; margin: 40px auto; padding: 20px;">
+    
+    <a href="/forum" style="color: #667eea; text-decoration: none; margin-bottom: 20px; display: inline-block;">← Voltar ao Fórum</a>
+
+    <!-- Tópico Principal -->
+    <div style="background: white; border-radius: 16px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <h1 style="font-size: 24px; color: #333;"><%= topic.title %></h1>
+            <% if (user.role === 'admin' || (topic.author && topic.author.id === user.id)) { %>
+                <form action="/forum/topic/<%= topic.id %>/delete" method="POST" onsubmit="return confirm('Deletar este tópico?')">
+                    <button type="submit" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">🗑️</button>
+                </form>
+            <% } %>
+        </div>
+        
+        <div style="display: flex; gap: 15px; margin: 20px 0;">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: #667eea; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;">
+                <%= topic.author?.name?.charAt(0) || 'U' %>
+            </div>
+            <div>
+                <div style="font-weight: 600;"><%= topic.author?.name || 'Usuário' %></div>
+                <div style="font-size: 12px; color: #999;">
+                    <%= new Date(topic.createdAt).toLocaleString() %>
+                    <% if (topic.author?.role === 'admin') { %>
+                        <span style="background: #ffc107; color: #333; padding: 2px 8px; border-radius: 4px; margin-left: 10px;">👨‍⚕️ Especialista</span>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        
+        <div style="color: #555; line-height: 1.6;"><%= topic.content %></div>
+        
+        <% if (topic.is_expert) { %>
+            <div style="margin-top: 15px; background: #e8f0fe; padding: 10px; border-radius: 8px;">
+                <span style="color: #667eea;">👨‍⚕️ Esta pergunta foi direcionada para um especialista</span>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Respostas dos Especialistas (destacadas) -->
+    <% const expertReplies = replies.filter(r => r.User?.role === 'admin'); %>
+    <% if (expertReplies.length > 0) { %>
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 20px; margin-bottom: 25px;">
+            <h3 style="color: white; margin-bottom: 15px;">👨‍⚕️ Resposta do Especialista</h3>
+            <% expertReplies.forEach(reply => { %>
+                <div style="background: white; border-radius: 10px; padding: 20px; margin-bottom: 15px;">
+                    <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: #28a745; display: flex; align-items: center; justify-content: center; color: white;">
+                            👨‍⚕️
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;"><%= reply.User?.name || 'Especialista' %></div>
+                            <div style="font-size: 12px; color: #28a745;">Resposta oficial do especialista</div>
+                        </div>
+                    </div>
+                    <div style="color: #555; line-height: 1.6;"><%= reply.content %></div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+
+    <!-- Respostas da Comunidade -->
+    <% const communityReplies = replies.filter(r => r.User?.role !== 'admin'); %>
+    <% if (communityReplies.length > 0) { %>
+        <h3 style="margin-bottom: 20px;">💬 Respostas da Comunidade (<%= communityReplies.length %>)</h3>
+        
+        <% communityReplies.forEach(reply => { %>
+            <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <div style="display: flex; gap: 15px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: #17a2b8; display: flex; align-items: center; justify-content: center; color: white;">
+                            <%= reply.User?.name?.charAt(0) || 'U' %>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;"><%= reply.User?.name || 'Usuário' %></div>
+                            <div style="font-size: 11px; color: #999;"><%= new Date(reply.createdAt).toLocaleString() %></div>
+                        </div>
+                    </div>
+                    <% if (user.role === 'admin' || reply.user_id === user.id) { %>
+                        <form action="/forum/reply/<%= reply.id %>/delete" method="POST">
+                            <button type="submit" style="background: none; border: none; color: #dc3545; cursor: pointer;">🗑️</button>
+                        </form>
+                    <% } %>
+                </div>
+                <div style="margin-top: 15px;"><%= reply.content %></div>
+            </div>
+        <% }) %>
+    <% } %>
+
+    <!-- ===== SÓ ESPECIALISTAS PODEM RESPONDER ===== -->
+    <% if (user.role === 'admin') { %>
+        <div style="background: white; border-radius: 12px; padding: 25px; margin-top: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h4>✏️ Resposta do Especialista</h4>
+            <form action="/forum/topic/<%= topic.id %>/reply" method="POST">
+                <textarea name="content" rows="4" placeholder="Escreva sua resposta como especialista..." required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin: 15px 0;"></textarea>
+                <button type="submit" style="background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+                    👨‍⚕️ Responder como Especialista
+                </button>
+            </form>
+        </div>
+    <% } else { %>
+        <div style="background: #f8f9fa; border-radius: 12px; padding: 25px; margin-top: 25px; text-align: center; border: 1px solid #e0e0e0;">
+            <p style="color: #666;">🔒 Apenas especialistas (veterinários e profissionais) podem responder às perguntas.</p>
+            <p style="color: #999; font-size: 14px; margin-top: 10px;">Nossa equipe de especialistas está analisando as perguntas e responderá em breve!</p>
+        </div>
+    <% } %>
+</div>

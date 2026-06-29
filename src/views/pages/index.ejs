@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petflix - Bem-vindo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            background: #f9f9f9;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Cabeçalho */
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .welcome-section h1 {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+
+        .welcome-section p {
+            font-size: 18px;
+            color: #6b7280;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Título da seção de vídeos */
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 24px;
+            letter-spacing: -0.3px;
+        }
+
+        /* Grid de vídeos - mesmo estilo do feed */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        /* Card de vídeo - IDÊNTICO ao do feed */
+        .video-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.1);
+            border-color: #d1d5db;
+        }
+
+        .thumb-wrap {
+            position: relative;
+            height: 190px;
+            overflow: hidden;
+        }
+
+        .thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s;
+        }
+
+        .video-card:hover .thumb-wrap img {
+            transform: scale(1.04);
+        }
+
+        /* Badge de duração */
+        .duration-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+
+        .card-body {
+            padding: 16px 18px 18px;
+        }
+
+        /* Tag da categoria */
+        .tag-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card-body h3 {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            color: #111;
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+
+        .watch-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+
+        .watch-link:hover {
+            color: #667eea;
+        }
+
+        /* Botão do admin */
+        .admin-link {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a1a2e;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+            z-index: 999;
+        }
+
+        .admin-link:hover {
+            transform: scale(1.05);
+            background: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 24px 16px; }
+            .welcome-section h1 { font-size: 28px; }
+            .welcome-section p { font-size: 16px; }
+            .section-title { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Cabeçalho de boas-vindas -->
+    <div class="welcome-section">
+        <h1>🐾 Seja bem-vindo ao Pet-flix!!</h1>
+        <p>Vídeos educativos, dicas e conteúdos para cuidar melhor do seu pet para ele ter uma vida longa e saudável!</p>
+    </div>
+
+    <!-- Vídeos em destaque -->
+    <h2 class="section-title">🎬 O que você vai encontrar por aqui!</h2>
+
+    <div class="grid">
+        <!-- Card 1 - Comportamento -->
+        <div class="video-card">
+            <div class="thumb-wrap">
+                <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400&h=200&fit=crop" 
+                     alt="Como acalmar seu cachorro">
+                <span class="duration-badge">15 min</span>
+            </div>
+            <div class="card-body">
+                <span class="tag-pill" style="background: #e0e7ff; color: #4338ca;">😊 Comportamento</span>
+                <h3>Como acalmar seu cachorro</h3>
+                <p class="card-meta">Especialista Pet · 15 min</p>
+                <p class="card-desc">Técnicas eficazes para reduzir a ansiedade do seu pet em situações de estresse.</p>
+                <a href="#" class="watch-link">▶ Assistir</a>
+            </div>
+        </div>
+
+        <!-- Card 2 - Saúde Gatos -->
+        <div class="video-card">
+            <div class="thumb-wrap">
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=200&fit=crop" 
+                     alt="Cuidados essenciais com gatos">
+                <span class="duration-badge">22 min</span>
+            </div>
+            <div class="card-body">
+                <span class="tag-pill" style="background: #d1fae5; color: #065f46;">❤️ Saúde</span>
+                <h3>Cuidados essenciais com gatos</h3>
+                <p class="card-meta">Veterinária · 22 min</p>
+                <p class="card-desc">Saúde e bem-estar para seu felino: rotinas, sinais de alerta e check-ups.</p>
+                <a href="#" class="watch-link">▶ Assistir</a>
+            </div>
+        </div>
+
+        <!-- Card 3 - Alimentação -->
+        <div class="video-card">
+            <div class="thumb-wrap">
+                <img src="https://images.unsplash.com/photo-1545249390-6bdfa286032f?w=400&h=200&fit=crop" 
+                     alt="Alimentação saudável para pets">
+                <span class="duration-badge">18 min</span>
+            </div>
+            <div class="card-body">
+                <span class="tag-pill" style="background: #fef3c7; color: #92400e;">🍖 Alimentação</span>
+                <h3>Alimentação saudável para pets</h3>
+                <p class="card-meta">Nutricionista Pet · 18 min</p>
+                <p class="card-desc">Dieta balanceada para cães e gatos: o que oferecer e o que evitar.</p>
+                <a href="#" class="watch-link">▶ Assistir</a>
+            </div>
+        </div>
+
+        

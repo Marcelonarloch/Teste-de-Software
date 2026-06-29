@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Pet_flix' %></title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f5f5f0;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: #111827;
+            height: 64px;
+            padding: 0 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        /* Logo */
+        .logo a {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-accent {
+            color: #10b981;
+        }
+
+        /* Nav links container */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Base link */
+        .nav-links a {
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 7px 14px;
+            border-radius: 8px;
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        /* Divider */
+        .nav-divider {
+            width: 1px;
+            height: 20px;
+            background: rgba(255,255,255,0.12);
+            margin: 0 6px;
+        }
+
+        /* Greeting */
+        .user-name {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            padding: 0 8px;
+            white-space: nowrap;
+        }
+
+        .user-name strong {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+
+        /* Forum button */
+        .btn-forum {
+            background: rgba(16,185,129,0.15) !important;
+            color: #10b981 !important;
+            border: 1px solid rgba(16,185,129,0.25);
+        }
+
+        .btn-forum:hover {
+            background: rgba(16,185,129,0.25) !important;
+            color: #34d399 !important;
+        }
+
+        /* Admin button */
+        .btn-admin {
+            background: rgba(139,92,246,0.15) !important;
+            color: #a78bfa !important;
+            border: 1px solid rgba(139,92,246,0.25);
+        }
+
+        .btn-admin:hover {
+            background: rgba(139,92,246,0.25) !important;
+            color: #c4b5fd !important;
+        }
+
+        /* Logout button */
+        .btn-logout {
+            background: rgba(239,68,68,0.12) !important;
+            color: #f87171 !important;
+            border: 1px solid rgba(239,68,68,0.2);
+        }
+
+        .btn-logout:hover {
+            background: rgba(239,68,68,0.22) !important;
+            color: #fca5a5 !important;
+        }
+
+        /* Auth buttons (login/cadastrar) */
+        .btn-login {
+            color: rgba(255,255,255,0.75) !important;
+        }
+
+        .btn-register {
+            background: #10b981 !important;
+            color: #fff !important;
+            font-weight: 600 !important;
+        }
+
+        .btn-register:hover {
+            background: #059669 !important;
+            color: #fff !important;
+        }
+
+        /* Main content */
+        .main-content {
+            min-height: calc(100vh - 64px);
+        }
+
+        /* Mobile */
+        @media (max-width: 640px) {
+            .navbar {
+                padding: 0 16px;
+                height: auto;
+                min-height: 64px;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding-top: 12px;
+                padding-bottom: 12px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+
+            .nav-divider { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+
+            <div class="logo">
+                <a href="/">🐾 Pet<span class="logo-accent">Flix</span></a>
+            </div>
+
+            <div class="nav-links">
+                <a href="/">Início</a>
+                <a href="/feed">Feed</a>
+
+                <% if (user) { %>
+                    <a href="/profile">Meu Perfil</a>
+
+                    <div class="nav-divider"></div>
+
+                    <span class="user-name">Olá, <strong><%= user.name %></strong></span>
+
+                    <a href="/forum" class="btn-forum">💬 Fórum</a>
+
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin" class="btn-admin">📊 Admin</a>
+                    <% } %>
+
+                    <div class="nav-divider"></div>
+
+                    <a href="/logout" class="btn-logout">Sair</a>
+
+                <% } else { %>
+                    <div class="nav-divider"></div>
+                    <a href="/login" class="btn-login">Entrar</a>
+                    <a href="/register" class="btn-register">Cadastrar</a>
+                <% } %>
+            </div>
+
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <%- body %>
+    </main>
+</body>
+</html>
